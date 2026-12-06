@@ -20,6 +20,7 @@ class AIG:
         return -lit
 
     def AND(self, a: int, b: int) -> int:
+        """Main primitive for building AIGs. Returns a literal representing the AND of a and b."""
         # 1. Constant propagation & trivial simplifications
         if a == self.CONST_FALSE or b == self.CONST_FALSE:
             return self.CONST_FALSE
@@ -56,6 +57,32 @@ class AIG:
         return self.OR(self.AND(a, self.NOT(b)), self.AND(self.NOT(a), b))
 
 
+    def eval_lit(self, lit: int, env: dict) -> int:
+        """Evaluate a literal in the given environment.
+        lit is the function to evaluate, and env is a dictionary mapping input names to 0/1 values.
+        Non-memoised recursive evaluation is used here for simplicity, but memoization could be added for efficiency.
+        """
+        if lit == self.CONST_TRUE:
+            return 1
+        if lit == self.CONST_FALSE:
+            return 0
+
+        var = abs(lit)
+        is_neg = lit < 0
+
+        # Check primary inputs
+        for name, inp_id in self.inputs.items():
+            if inp_id == var:
+                val = env[name]
+                return val ^ 1 if is_neg else val
+
+        # Recursively evaluate AND gate
+        left, right = self.gates[var]
+        val = self.eval_lit(left, env) & self.eval_lit(right, env)
+        return val ^ 1 if is_neg else val
+
+
+
 if __name__ == "__main__":
     aig = AIG()
     a = aig.add_input("a")
@@ -68,3 +95,9 @@ if __name__ == "__main__":
     print(f"out1 literal: {out1}, out2 literal: {out2}")
     print(f"Structurally identical? {out1 == out2}")
     print(f"Total AND gates allocated: {len(aig.gates)}")
+
+
+    for env in [{"a": 0, "b": 0}, {"a": 0, "b": 1}, {"a": 1, "b": 0}, {"a": 1, "b": 1}]:
+        val1 = aig.eval_lit(out1, env)
+        val2 = aig.eval_lit(out2, env)
+        print(f"env: {env}, out1: {val1}, out2: {val2}, match? {val1 == val2}") 
