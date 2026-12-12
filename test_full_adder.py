@@ -31,22 +31,22 @@ if __name__ == "__main__":
     print(f"cout (Factored) literal   : {cout_factored}")
     print(f"Are cout_sop and cout_factored structurally identical? {cout_sop == cout_factored}")
 
+    print("\n=== Testing Functional Equivalence of Carry-Out Implementations ===")
 # Test all 8 input combinations (000 to 111)
-for a_val in [0, 1]:
-    for b_val in [0, 1]:
-        for cin_val in [0, 1]:
-            env = {"a": a_val, "b": b_val, "cin": cin_val}
+    for a_val in [0, 1]:
+        for b_val in [0, 1]:
+            for cin_val in [0, 1]:
+                env = {"a": a_val, "b": b_val, "cin": cin_val}
 
-            s = aig.eval_lit(sum_out, env)
-            c1 = aig.eval_lit(cout_sop, env)
-            c2 = aig.eval_lit(cout_factored, env)
+                s = aig.eval_lit(sum_out, env)
+                c1 = aig.eval_lit(cout_sop, env)
+                c2 = aig.eval_lit(cout_factored, env)
 
-            assert c1 == c2, f"Mismatch at {env}: {c1} != {c2}"
-            print(f"a={a_val} b={b_val} cin={cin_val} | sum={s} cout={c1}")
+                assert c1 == c2, f"Mismatch at {env}: {c1} != {c2}"
+                print(f"a={a_val} b={b_val} cin={cin_val} | sum={s} cout={c1}")
 
-print("All tests passed! The two carry-out implementations are functionally equivalent.")
-print("The factored implementation and the sum-of-products implementation are structurally not identical, but they are functionally equivalent.") 
-print("This demonstrates that different AIG structures can represent the same Boolean function.")
-print("This is a key concept in logic synthesis and optimization, where we aim to find more efficient representations of the same logic.")
-print("We need other tchniques to prove functional equivalence, such as SAT solvers or BDDs, since structural hashing alone cannot guarantee functional equivalence.")
-
+    print("\n All tests passed! The two carry-out implementations are functionally equivalent. \n \
+The factored implementation and the sum-of-products implementation are structurally not identical, but they are functionally equivalent. \n \
+This demonstrates that different AIG structures can represent the same Boolean function. \n \
+This is a key concept in logic synthesis and optimization, where we aim to find more efficient representations of the same logic. \n \
+We need other tchniques to prove functional equivalence, such as SAT solvers or BDDs, since structural hashing alone cannot guarantee functional equivalence.\n")
